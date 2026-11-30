@@ -20,8 +20,21 @@ const collectFieldNames = (item = {}) => {
   return (item.list || []).map(field => field?.props?.name).filter(Boolean);
 };
 
-/** 校验指定字段，全部 PASS 才返回 true */
-export const validateFieldsByName = (openApi, names = []) => {
+/** 与提交失败 ScrollToError 一致：滚到字段 fieldRef */
+const scrollToFieldByName = (openApi, name, scrollProps = {}) => {
+  const el = openApi?.getField?.({ name })?.fieldRef?.current;
+  if (el && typeof el.scrollIntoView === 'function') {
+    requestAnimationFrame(() => {
+      el.scrollIntoView(scrollProps);
+    });
+  }
+};
+
+/**
+ * 校验指定字段，全部 PASS 才返回 true。
+ * 失败时默认滚到首个未通过字段（与表单提交 ScrollToError 同类行为）。
+ */
+export const validateFieldsByName = (openApi, names = [], { scrollOnError = true, scrollProps = {} } = {}) => {
   if (!openApi?.validateField || !openApi?.emitter || !names.length) {
     return Promise.resolve(true);
   }
@@ -60,15 +73,57 @@ export const validateFieldsByName = (openApi, names = []) => {
           }, 2000);
         })
     )
-  ).then(results => results.every(Boolean));
+  ).then(results => {
+    const pass = results.every(Boolean);
+    if (!pass && scrollOnError) {
+      const failIndex = results.findIndex(item => !item);
+      if (failIndex >= 0) {
+        scrollToFieldByName(openApi, names[failIndex], scrollProps);
+      }
+    }
+    return pass;
+  });
 };
 
+/** name + groupName（List 子字段 error.name 是项内名，groupName 才是列表名） */
 const findFirstErrorStepIndex = (items, errors) => {
-  const errorNames = new Set((errors || []).map(item => item?.name).filter(Boolean));
-  if (!errorNames.size) {
+  const tokens = new Set();
+  (errors || []).forEach(item => {
+    if (item?.name) {
+      tokens.add(item.name);
+    }
+    if (item?.groupName) {
+      tokens.add(item.groupName);
+    }
+  });
+  if (!tokens.size) {
     return -1;
   }
-  return items.findIndex(step => collectFieldNames(step).some(name => errorNames.has(name)));
+  return items.findIndex(step => collectFieldNames(step).some(name => tokens.has(name)));
+};
+
+/** 用 fieldRef 落在哪一块 steps-embed-panel 上判定错步（比纯 name 归属更稳） */
+const findErrorStepIndexByFieldRef = (panels, errors) => {
+  if (!panels?.length) {
+    return -1;
+  }
+  const list = Array.from(panels);
+  return list.findIndex(panel =>
+    (errors || []).some(item => {
+      const el = item?.fieldRef?.current;
+      return el && typeof panel.contains === 'function' && panel.contains(el);
+    })
+  );
+};
+
+const stepPanelHasError = (panel, errors) => {
+  if (!panel) {
+    return false;
+  }
+  return (errors || []).some(item => {
+    const el = item?.fieldRef?.current;
+    return el && typeof panel.contains === 'function' && panel.contains(el);
+  });
 };
 
 /**
@@ -121,8 +176,16 @@ const Steps = withLocale(p => {
 
   const jumpToErrorStep = useCallback(
     errors => {
-      const index = findFirstErrorStepIndex(items, errors);
+      const panels = rootRef.current?.querySelectorAll?.(`.${style['steps-embed-panel']}`);
+      // 当前步已有校验错误：留在本步（避免 FocusSteps 下 name 对不上时误跳到后面的错步）
+      if (stepPanelHasError(panels?.[currentStep], errors)) {
+        return;
+      }
+      let index = findErrorStepIndexByFieldRef(panels, errors);
       if (index < 0) {
+        index = findFirstErrorStepIndex(items, errors);
+      }
+      if (index < 0 || index === currentStep) {
         return;
       }
       onStepChange(index);
@@ -130,7 +193,7 @@ const Steps = withLocale(p => {
         rootRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
       });
     },
-    [items, onStepChange]
+    [currentStep, items, onStepChange]
   );
 
   useEffect(() => {
