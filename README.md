@@ -1859,20 +1859,21 @@ render(<BaseExample />);
 
 独立多 Form 向导请继续使用 **FormSteps**，二者互不影响。
 
-| 属性名                     | 说明                                                                                                 | 类型                        | 默认值          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------- | --------------- |
-| items                      | 步骤配置                                                                                             | `StepsItem[]`               | `[]`            |
-| title                      | 分区标题                                                                                             | `string \| ReactNode`       | -               |
-| subtitle                   | 副标题                                                                                               | `string \| ReactNode`       | -               |
-| bordered                   | 是否显示边框                                                                                         | `boolean`                   | -               |
-| current                    | 受控当前步骤                                                                                         | `number`                    | -               |
-| defaultCurrent             | 默认步骤                                                                                             | `number`                    | `0`             |
-| onChange                   | 步骤变化                                                                                             | `(current: number) => void` | -               |
-| orientation                | 步骤条方向。未指定时桌面横排、放不下自动竖排，移动端竖排；`horizontal` 强制横排；`vertical` 强制竖排 | `string`                    | -               |
-| showActions                | 是否显示上一步 / 下一步                                                                              | `boolean`                   | `true`          |
-| prevText / nextText        | 按钮文案                                                                                             | `string \| ReactNode`       | 上一步 / 下一步 |
-| prevIcon / nextIcon        | 按钮图标                                                                                             | `ReactNode`                 | -               |
-| stepsClassName / className | 样式类名                                                                                             | `string`                    | -               |
+| 属性名 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| items | 步骤配置 | `StepsItem[]` | `[]` |
+| title | 分区标题 | `string \| ReactNode` | - |
+| subtitle | 副标题 | `string \| ReactNode` | - |
+| bordered | 是否显示边框 | `boolean` | - |
+| current | 受控当前步骤 | `number` | - |
+| defaultCurrent | 默认步骤 | `number` | `0` |
+| onChange | 步骤变化 | `(current: number) => void` | - |
+| orientation | 步骤条方向。未指定时桌面横排、放不下自动竖排，移动端竖排；`horizontal` 强制横排；`vertical` 强制竖排 | `string` | - |
+| showActions | 是否显示上一步 / 下一步 | `boolean` | `true` |
+| prevText / nextText | 按钮文案 | `string \| ReactNode` | 上一步 / 下一步 |
+| prevIcon / nextIcon | 按钮图标 | `ReactNode` | - |
+| submitButton | 最后一步右侧提交按钮；由外层表单传入（复用表单 SubmitButton 的 render 参数），Steps 不单独定义文案/样式 | `ReactNode` | - |
+| stepsClassName / className | 样式类名 | `string` | - |
 
 每个 `items[]` 项：
 
