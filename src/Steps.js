@@ -147,6 +147,8 @@ const Steps = withLocale(p => {
     nextText,
     prevIcon,
     nextIcon,
+    /** 最后一步右侧提交按钮（由外层表单传入，复用表单 SubmitButton 的 render 参数，Steps 不单独定义） */
+    submitButton,
     ...stepProps
   } = Object.assign(
     {},
@@ -283,7 +285,9 @@ const Steps = withLocale(p => {
                   <Button type="link" size="small" icon={nextIcon} iconPosition="end" loading={nextLoading} onClick={handleNext}>
                     {nextText}
                   </Button>
-                ) : null}
+                ) : (
+                  submitButton || null
+                )}
               </div>
             </Flex>
           ) : null}
