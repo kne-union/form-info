@@ -490,16 +490,20 @@
           "description": "表头首列标题",
           "type": "ReactNode"
         },
+        "rowTitleWidth": {
+          "description": "问题列最小宽度（px），默认 160；sticky，横向滚动时右侧一条连续阴影",
+          "type": "number|string"
+        },
         "rows": {
           "description": "行配置 [{ label, name }]",
           "type": "array"
         },
         "options": {
-          "description": "选项组类字段的选项（作为列）[{ label, value }]，值为 { [row.name]: optionValue }",
+          "description": "选项组类字段的选项（作为列）[{ label, value, width?, span?, min? }]，值为 { [row.name]: optionValue }",
           "type": "array"
         },
         "columns": {
-          "description": "单元格列配置 [{ label, name }]，传入后每格一个字段，值为 { [row.name]: { [column.name]: value } }",
+          "description": "单元格列配置 [{ label, name, width?, span?, min? }]，传入后每格一个字段；width 定宽、span 为 fr 比例",
           "type": "array"
         },
         "field": {
