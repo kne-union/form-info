@@ -121,6 +121,23 @@ const BaseExample = () => {
         ]}
       />
       <MatrixScale
+        title="列比例 1:2:1（中间列更宽；可缩小窗口横向滚动看行标题阴影）"
+        name="columnRatio"
+        rowTitle="维度"
+        rowTitleWidth={120}
+        field={Input}
+        placeholder="请输入"
+        rows={[
+          { label: '指标 A', name: 'a' },
+          { label: '指标 B', name: 'b' }
+        ]}
+        columns={[
+          { label: '列 A（比例 1）', name: 'a', span: 1 },
+          { label: '列 B（比例 2）', name: 'b', span: 2 },
+          { label: '列 C（比例 1）', name: 'c', span: 1 }
+        ]}
+      />
+      <MatrixScale
         title="家庭成员信息（填空矩阵）"
         name="family"
         rowTitle="成员"

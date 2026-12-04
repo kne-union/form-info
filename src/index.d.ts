@@ -182,7 +182,17 @@ export interface EditableListProps {
   [key: string]: any;
 }
 
-export interface MatrixScaleOption {
+/** 列宽语义对齐 @kne/table-view：width 定宽，span 为 fr 显示比例，min 为最小宽度 */
+export interface MatrixScaleColumnLayout {
+  /** 定宽（px 数字或如 '120px'）；优先于 span */
+  width?: number | string;
+  /** 相对显示比例（fr），默认 1 */
+  span?: number;
+  /** 最小宽度（px），无 width 时用于 minmax；默认 120 */
+  min?: number | string;
+}
+
+export interface MatrixScaleOption extends MatrixScaleColumnLayout {
   label: ReactNode;
   value: string | number;
 }
@@ -192,16 +202,20 @@ export interface MatrixScaleRow {
   name: string;
 }
 
+export interface MatrixScaleColumn extends MatrixScaleRow, MatrixScaleColumnLayout {}
+
 export interface MatrixScaleProps {
   name: string;
   title?: string | ReactNode;
   /** 表头首列标题 */
   rowTitle?: ReactNode;
+  /** 问题列（行标题列）最小/列宽（px），默认 160；该列 sticky，横向滚动时右侧一条连续阴影 */
+  rowTitleWidth?: number | string;
   rows: MatrixScaleRow[];
   /** 选项组类字段（RadioGroup / CheckboxGroup）的选项，作为列；值为 { [row.name]: optionValue } */
   options?: MatrixScaleOption[];
   /** 传入后每格一个字段；值为 { [row.name]: { [column.name]: value } } */
-  columns?: MatrixScaleRow[];
+  columns?: MatrixScaleColumn[];
   /** 每行 / 每格使用的字段组件，默认 RadioGroup；可传 Input、InputNumber、Rate 等 */
   field?: ComponentType<any>;
   rule?: string | ((value: any, context: any) => any);

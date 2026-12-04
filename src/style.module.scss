@@ -1436,14 +1436,16 @@ $card-radius: var(--radius-default, 8px);
 }
 
 // 矩阵量表：表头与每行 field 用同一套列宽，行标题列横向滚动时 sticky
+// 列轨道由 JS 按 width/span 写入 --matrix-scale-columns（对齐 table-view）；此处仅回退均分
 .matrix-scale {
   --matrix-scale-title-width: 160px;
   --matrix-scale-option-min-width: 120px;
 }
 
-// 派生变量须与 --matrix-scale-option-count（内联在本元素）同级定义，否则在祖先处就按回退值 1 算死
+// 派生变量须与内联轨道同级；未传列比例时回退为等分 1fr
 .matrix-scale-inner {
   --matrix-scale-columns: var(--matrix-scale-title-width) repeat(var(--matrix-scale-option-count, 1), minmax(var(--matrix-scale-option-min-width), 1fr));
+  --matrix-scale-option-columns: repeat(var(--matrix-scale-option-count, 1), minmax(0, 1fr));
   --matrix-scale-min-width: calc(var(--matrix-scale-title-width) + var(--matrix-scale-option-count, 1) * var(--matrix-scale-option-min-width));
   border: solid 1px var(--bg-color-grey-3);
   border-radius: var(--radius-default, 8px);
@@ -1451,6 +1453,28 @@ $card-radius: var(--radius-default, 8px);
   overflow-x: auto;
   overflow-y: hidden;
   box-sizing: border-box;
+}
+
+// 横向滚动阴影：单条 sticky 轨道贯穿表头+所有行，避免按单元格 box-shadow 中间断开
+.matrix-scale-ping-rail {
+  position: sticky;
+  left: var(--matrix-scale-title-width);
+  z-index: 6;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.matrix-scale-inner.is-ping-left .matrix-scale-ping-rail::after {
+  content: '';
+  display: block;
+  width: 0;
+  height: var(--matrix-scale-ping-height, 100%);
+  box-shadow: 8px 0 10px -4px rgba(0, 0, 0, 0.22);
 }
 
 .matrix-scale-header {
@@ -1465,13 +1489,19 @@ $card-radius: var(--radius-default, 8px);
 
   .matrix-scale-row-title,
   .matrix-scale-option-title {
+    min-width: 0;
     padding: 8px 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .matrix-scale-row-title {
     position: sticky;
     left: 0;
-    z-index: 1;
+    z-index: 2;
+    width: var(--matrix-scale-title-width);
+    box-sizing: border-box;
     background: inherit;
   }
 }
@@ -1506,13 +1536,19 @@ $card-radius: var(--radius-default, 8px);
   .matrix-scale-row-label {
     position: sticky;
     left: 0;
-    z-index: 1;
+    z-index: 2;
     align-self: stretch;
+    width: var(--matrix-scale-title-width);
+    min-width: 0;
+    box-sizing: border-box;
     padding: 12px 16px;
     background: inherit;
     color: var(--font-color);
     font-size: 14px;
-    line-height: 32px;
+    line-height: 22px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 
     &.is-req:before {
       content: '*';
@@ -1551,22 +1587,29 @@ $card-radius: var(--radius-default, 8px);
     .react-form__field-main {
       display: grid;
       grid-template-columns: var(--matrix-scale-columns);
-      align-items: center;
+      align-items: start;
     }
 
     .react-form__field-label {
       position: sticky;
       left: 0;
-      z-index: 1;
+      z-index: 2;
       align-self: stretch;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
+      width: var(--matrix-scale-title-width) !important;
       min-width: 0 !important;
+      max-width: var(--matrix-scale-title-width) !important;
       margin: 0 !important;
       padding: 12px 16px;
+      box-sizing: border-box;
       background: inherit;
       text-align: left;
       color: var(--font-color);
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 22px;
 
       &.is-req:before {
         position: static;
@@ -1612,7 +1655,7 @@ $card-radius: var(--radius-default, 8px);
       margin: 0;
       padding-block: 12px;
       display: grid;
-      grid-template-columns: repeat(var(--matrix-scale-option-count, 1), minmax(0, 1fr));
+      grid-template-columns: var(--matrix-scale-option-columns);
       width: 100%;
     }
 
