@@ -94,6 +94,8 @@ export interface StepsProps {
   nextText?: string | ReactNode;
   prevIcon?: ReactNode;
   nextIcon?: ReactNode;
+  /** 最后一步右侧提交按钮；由外层表单传入（复用表单 SubmitButton 的 render 参数），Steps 不单独定义文案/样式 */
+  submitButton?: ReactNode;
 }
 
 export interface FormStepsModalProps {
