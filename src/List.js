@@ -112,7 +112,7 @@ const List = withLocale(p => {
               list={nestedList}
               title={titleNode}
               bordered={false}
-              className={classnames(style['list-item-part'], {
+              className={classnames('list-item-part', style['list-item-part'], {
                 [style['list-item-part-no-title']]: !hasItemTitle,
                 [style['list-item-part-in-bordered']]: !isNestBeyond && isCardModeItem,
                 [style['list-item-part-plain']]: !isNestBeyond && !isCardModeItem,
